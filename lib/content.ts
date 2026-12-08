@@ -2,16 +2,35 @@ export const SITE = {
   name: "Sanjay Silwal Gupta",
   show: "On Air with Sanjay Silwal Gupta",
   shortShow: "On Air",
+  brand: "Becoming Sanjay",
   url: "https://www.becomingsanjay.com",
   locale: "en_US",
+  language: "en",
   email: "sanjaysilwalgupta@gmail.com",
   city: "Kathmandu",
+  country: "Nepal",
+  twitter: "@becomingsanjay",
   // Last known length of the YouTube full-episodes playlist. The live number is read in lib/youtube-playlist.ts.
   episodeCount: 847,
   episodeCountAsOf: "8 December 2026",
   eventCount: "800+",
+  /** Long-form brand copy for on-page use. */
   description:
     "Sanjay uses his platforms to inspire and motivate people to pursue their passion on-stage, off-stage and everywhere in between. He has been proactive in the media since 2008 and has been providing notable expertise to various brands and events of Nepal. Sanjay’s work can be found in a number of outlets such as cinema, radio, television, and other major social media platforms and here on YouTube.",
+  /** ~155-char meta description for SERP snippets. */
+  metaDescription:
+    "Sanjay Silwal Gupta — podcast host of On Air from Kathmandu. Radio, TV, live events, and 800+ hosted shows across Nepal.",
+  keywords: [
+    "Sanjay Silwal Gupta",
+    "On Air with Sanjay",
+    "Becoming Sanjay",
+    "Nepali podcast",
+    "Kathmandu podcast host",
+    "Radio Kantipur",
+    "Miss Nepal host",
+    "MC Nepal",
+    "Vyasa Media Network",
+  ],
 } as const;
 
 export const YOUTUBE_PLAYLIST = {

@@ -5,21 +5,42 @@ import { JsonLd } from "@/components/json-ld";
 import {
   GALLERY,
   GALLERY_COLLECTIONS,
+  SITE,
   type GalleryCollection,
 } from "@/lib/content";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, galleryPageJsonLd } from "@/lib/seo";
 
 type Props = { searchParams: Promise<{ collection?: string }> };
 
-export const metadata: Metadata = {
-  title: "Gallery",
-  description:
-    "Photographs of Sanjay Silwal Gupta on air, on stage, and in the field. Every picture has a caption.",
-  alternates: { canonical: "/gallery" },
-};
-
 function isCollection(value: string | undefined): value is GalleryCollection {
   return value === "portraits" || value === "on-air" || value === "stage" || value === "field";
+}
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const { collection } = await searchParams;
+  const active = isCollection(collection) ? collection : "all";
+  const label =
+    GALLERY_COLLECTIONS.find((item) => item.id === active)?.label ?? "All";
+  const path = active === "all" ? "/gallery" : `/gallery?collection=${active}`;
+  const title =
+    active === "all"
+      ? "Gallery"
+      : `${label} photos of Sanjay Silwal Gupta`;
+  const description =
+    active === "all"
+      ? "Photographs of Sanjay Silwal Gupta on air, on stage, and in the field. Every picture has a caption."
+      : `${label} photographs of Sanjay Silwal Gupta — stage, studio, and field work from Kathmandu and beyond.`;
+
+  return {
+    title,
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      title: `${title} · ${SITE.show}`,
+      description,
+      url: `${SITE.url}${path}`,
+    },
+  };
 }
 
 export default async function GalleryPage({ searchParams }: Props) {
@@ -35,6 +56,7 @@ export default async function GalleryPage({ searchParams }: Props) {
           { name: "Gallery", path: "/gallery" },
         ])}
       />
+      {active === "all" ? <JsonLd data={galleryPageJsonLd()} /> : null}
 
       <header className="page-hero gallery-hero">
         <p className="kicker">Photographs</p>

@@ -4,13 +4,19 @@ import Link from "next/link";
 import { JsonLd } from "@/components/json-ld";
 import { Reveal } from "@/components/reveal";
 import { SITE } from "@/lib/content";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { aboutPageJsonLd, breadcrumbJsonLd } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: "About Sanjay Silwal Gupta",
   description:
-    "Sanjay Gupta, also known as Sanjay Silwal Gupta, began his career in the media at a very young age. Over nearly two decades, his work has spanned radio, television, cinema, live events, and digital media.",
+    "About Sanjay Silwal Gupta — Radio Kantipur presenter, Miss Nepal host, Pulsar Dare Venture, and host of On Air from Kathmandu.",
   alternates: { canonical: "/about" },
+  openGraph: {
+    title: `About ${SITE.name}`,
+    description:
+      "Nearly two decades across radio, television, cinema, live events, and On Air with Sanjay.",
+    url: `${SITE.url}/about`,
+  },
 };
 
 const MEDIA_WORK = [
@@ -57,6 +63,7 @@ export default function AboutPage() {
           { name: "About", path: "/about" },
         ])}
       />
+      <JsonLd data={aboutPageJsonLd()} />
 
       <section className="about-hero" aria-label="Introduction">
         <div className="about-hero-media">

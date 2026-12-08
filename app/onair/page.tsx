@@ -23,11 +23,18 @@ export async function generateMetadata({ searchParams }: Props): Promise<Metadat
   const { q } = await searchParams;
   const catalog = await getPlaylistCatalogSafe();
   const count = catalog?.count ?? SITE.episodeCount;
+  const title = "On Air episodes";
+  const description = `Watch On Air with Sanjay Silwal Gupta — ${count} bilingual video podcast episodes from Kathmandu, newest first on YouTube.`;
   return {
-    title: "On Air episodes",
-    description: `The YouTube playlist of On Air with Sanjay Silwal Gupta, ${count} episodes, newest first.`,
+    title,
+    description,
     alternates: { canonical: "/onair" },
     robots: q ? { index: false, follow: true } : { index: true, follow: true },
+    openGraph: {
+      title: `${title} · ${SITE.show}`,
+      description,
+      url: `${SITE.url}/onair`,
+    },
   };
 }
 

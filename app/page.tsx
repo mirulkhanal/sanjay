@@ -24,12 +24,21 @@ const spotify = PLATFORMS.find((p) => p.label === "Spotify")!;
 const apple = PLATFORMS.find((p) => p.label === "Apple Podcasts")!;
 
 export async function generateMetadata(): Promise<Metadata> {
+  const title = `${SITE.show} | Podcast host from Kathmandu`;
   return {
-    title: {
-      absolute: "On Air with Sanjay Silwal Gupta | Podcast host from Kathmandu",
-    },
-    description: SITE.description,
+    title: { absolute: title },
+    description: SITE.metaDescription,
     alternates: { canonical: "/" },
+    openGraph: {
+      title,
+      description: SITE.metaDescription,
+      url: SITE.url,
+      type: "website",
+    },
+    twitter: {
+      title,
+      description: SITE.metaDescription,
+    },
   };
 }
 

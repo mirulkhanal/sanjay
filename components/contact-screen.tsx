@@ -5,7 +5,7 @@ import { JsonLd } from "@/components/json-ld";
 import { Reveal } from "@/components/reveal";
 import { SocialLinks } from "@/components/social-links";
 import { INTENTS, SITE, isIntent, type IntentId } from "@/lib/content";
-import { breadcrumbJsonLd } from "@/lib/seo";
+import { breadcrumbJsonLd, contactPageJsonLd } from "@/lib/seo";
 import { getPlaylistCatalogSafe } from "@/lib/youtube-playlist";
 
 export async function ContactScreen({ intent }: { intent?: string }) {
@@ -21,6 +21,7 @@ export async function ContactScreen({ intent }: { intent?: string }) {
           { name: "Contact", path: "/contact" },
         ])}
       />
+      <JsonLd data={contactPageJsonLd()} />
 
       <header className="page-hero contact-hero">
         <p className="kicker">Studio</p>
