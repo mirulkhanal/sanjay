@@ -5,7 +5,7 @@ import { PlatformLinks } from "@/components/platform-links";
 import { PlaylistPager } from "@/components/playlist-pager";
 import { Reveal } from "@/components/reveal";
 import { MostWatched } from "@/components/youtube-videos";
-import { REVALIDATE_SECONDS, SITE, YOUTUBE_PLAYLIST } from "@/lib/content";
+import { SITE, YOUTUBE_PLAYLIST } from "@/lib/content";
 import { breadcrumbJsonLd, podcastSeriesJsonLd } from "@/lib/seo";
 import {
   formatCheckedOn,
@@ -13,7 +13,8 @@ import {
   mostWatched,
 } from "@/lib/youtube-playlist";
 
-export const revalidate = REVALIDATE_SECONDS;
+/** Must be a literal — Next.js cannot statically analyze imported revalidate values. */
+export const revalidate = 21600;
 
 type Props = {
   searchParams: Promise<{ q?: string; page?: string }>;

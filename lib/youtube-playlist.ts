@@ -292,7 +292,9 @@ async function loadPlaylist(): Promise<PlaylistCatalog> {
   if (visitorData) client.visitorData = visitorData;
 
   const count = findEpisodeCount(asRecord(first.header));
-  let { videos, token } = takeItems(firstPageItems(first));
+  const firstBatch = takeItems(firstPageItems(first));
+  const videos = firstBatch.videos;
+  let token = firstBatch.token;
   const seen = new Set(videos.map((video) => video.id));
 
   for (let page = 0; token && page < 20; page += 1) {

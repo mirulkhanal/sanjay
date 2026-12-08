@@ -38,7 +38,7 @@ export const YOUTUBE_PLAYLIST = {
   href: "https://www.youtube.com/playlist?list=PLBxS58zcycosKoJ8LTPaEkEsc0yhNJQyH",
 } as const;
 
-/** Shared ISR window for playlist-backed pages (6 hours). */
+/** Shared ISR window for playlist-backed fetches (6 hours). Segment `export const revalidate` must stay a numeric literal. */
 export const REVALIDATE_SECONDS = 21600;
 
 export const SOCIAL = [

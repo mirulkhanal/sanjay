@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { ContactScreen } from "@/components/contact-screen";
-import { REVALIDATE_SECONDS, SITE } from "@/lib/content";
+import { SITE } from "@/lib/content";
 
 type Props = { searchParams: Promise<{ intent?: string }> };
 
-export const revalidate = REVALIDATE_SECONDS;
+/** Must be a literal — Next.js cannot statically analyze imported revalidate values. */
+export const revalidate = 21600;
 
 export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
   const { intent } = await searchParams;

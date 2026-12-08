@@ -10,7 +10,7 @@ import {
 } from "@/components/brand-icons";
 import { Reveal } from "@/components/reveal";
 import { MostWatched, YoutubeVideoList } from "@/components/youtube-videos";
-import { PLATFORMS, REVALIDATE_SECONDS, SITE, SOCIAL, YOUTUBE_PLAYLIST } from "@/lib/content";
+import { PLATFORMS, SITE, SOCIAL, YOUTUBE_PLAYLIST } from "@/lib/content";
 import {
   getPlaylistCatalogSafe,
   mostWatched,
@@ -18,7 +18,8 @@ import {
   watchUrl,
 } from "@/lib/youtube-playlist";
 
-export const revalidate = REVALIDATE_SECONDS;
+/** Must be a literal — Next.js cannot statically analyze imported revalidate values. */
+export const revalidate = 21600;
 
 const spotify = PLATFORMS.find((p) => p.label === "Spotify")!;
 const apple = PLATFORMS.find((p) => p.label === "Apple Podcasts")!;
