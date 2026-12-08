@@ -4,18 +4,13 @@ import Link from "next/link";
 import {
   ApplePodcastsIcon,
   BookingIcon,
-  FacebookIcon,
-  InstagramIcon,
-  LinkedInIcon,
+  SOCIAL_ICONS,
   SpotifyIcon,
-  TikTokIcon,
-  XIcon,
   YoutubeIcon,
 } from "@/components/brand-icons";
-import { EpisodeList } from "@/components/episode-list";
 import { Reveal } from "@/components/reveal";
 import { MostWatched, YoutubeVideoList } from "@/components/youtube-videos";
-import { EPISODES, PLATFORMS, SITE, SOCIAL, YOUTUBE_PLAYLIST, guestLine } from "@/lib/content";
+import { PLATFORMS, REVALIDATE_SECONDS, SITE, SOCIAL, YOUTUBE_PLAYLIST } from "@/lib/content";
 import {
   getPlaylistCatalogSafe,
   mostWatched,
@@ -23,25 +18,10 @@ import {
   watchUrl,
 } from "@/lib/youtube-playlist";
 
-export const revalidate = 21600;
+export const revalidate = REVALIDATE_SECONDS;
 
-const LANDMARKS = [
-  "114-balen-shah",
-  "728-binod-chaudhary",
-  "526-nawazuddin-siddiqui",
-  "120-mahabir-pun",
-  "066-madan-krishna-hari-bansha",
-  "733-miss-nepal-2025",
-];
-
-const HERO_SOCIAL_ICONS = {
-  YouTube: YoutubeIcon,
-  Instagram: InstagramIcon,
-  Facebook: FacebookIcon,
-  X: XIcon,
-  TikTok: TikTokIcon,
-  LinkedIn: LinkedInIcon,
-} as const;
+const spotify = PLATFORMS.find((p) => p.label === "Spotify")!;
+const apple = PLATFORMS.find((p) => p.label === "Apple Podcasts")!;
 
 export async function generateMetadata(): Promise<Metadata> {
   return {
@@ -57,10 +37,7 @@ export default async function HomePage() {
   const catalog = await getPlaylistCatalogSafe();
   const count = catalog?.count ?? SITE.episodeCount;
   const newest = catalog?.videos[0];
-  const latestEpisode = EPISODES[0];
-  const landmarks = LANDMARKS.map((slug) => EPISODES.find((episode) => episode.slug === slug)).filter(
-    (episode) => episode !== undefined,
-  );
+  const featured = catalog ? mostWatched(catalog.videos, 6) : [];
 
   return (
     <>
@@ -78,7 +55,6 @@ export default async function HomePage() {
 
         <div className="face-hero-content hero-rise">
           <div className="face-hero-top">
-            <p className="kicker">On Air · Kathmandu</p>
             <h1 className="face-hero-name">
               <span>Sanjay</span>
               <span>Silwal</span>
@@ -101,16 +77,16 @@ export default async function HomePage() {
                   Watch latest
                 </a>
               ) : (
-                <Link className="btn primary" href={`/onair/${latestEpisode.slug}`}>
+                <a className="btn primary" href={YOUTUBE_PLAYLIST.href} rel="noopener noreferrer">
                   <YoutubeIcon className="btn-icon" />
-                  Watch latest
-                </Link>
+                  Watch on YouTube
+                </a>
               )}
-              <a className="btn spotify" href={PLATFORMS[1].href} rel="noopener noreferrer">
+              <a className="btn spotify" href={spotify.href} rel="noopener noreferrer">
                 <SpotifyIcon className="btn-icon" />
                 Listen on Spotify
               </a>
-              <a className="btn apple" href={PLATFORMS[2].href} rel="noopener noreferrer">
+              <a className="btn apple" href={apple.href} rel="noopener noreferrer">
                 <ApplePodcastsIcon className="btn-icon" />
                 Listen on Apple
               </a>
@@ -124,7 +100,7 @@ export default async function HomePage() {
 
         <ul className="hero-socials" aria-label="Social links">
           {SOCIAL.map((item) => {
-            const Icon = HERO_SOCIAL_ICONS[item.label];
+            const Icon = SOCIAL_ICONS[item.label];
             return (
               <li key={item.href}>
                 <a href={item.href} rel="noopener noreferrer" aria-label={item.label}>
@@ -159,17 +135,13 @@ export default async function HomePage() {
         <div className="latest-copy">
           <p className="kicker">
             Latest
-            {newest?.episodeNumber
-              ? ` · #${newest.episodeNumber}`
-              : !newest
-                ? ` · #${latestEpisode.number}`
-                : ""}
+            {newest?.episodeNumber ? ` · #${newest.episodeNumber}` : ""}
           </p>
-          <h2>{newest ? newest.title : guestLine(latestEpisode.guests)}</h2>
+          <h2>{newest ? newest.title : SITE.show}</h2>
           <p>
             {newest
               ? [newest.viewsText, newest.publishedLabel, newest.duration].filter(Boolean).join(" · ")
-              : latestEpisode.summary}
+              : "New conversations every week on YouTube, Spotify, and Apple Podcasts."}
           </p>
           <p>
             {newest ? (
@@ -177,7 +149,9 @@ export default async function HomePage() {
                 Watch on YouTube
               </a>
             ) : (
-              <Link href={`/onair/${latestEpisode.slug}`}>Open the episode page</Link>
+              <a href={YOUTUBE_PLAYLIST.href} rel="noopener noreferrer">
+                Open the playlist
+              </a>
             )}
           </p>
         </div>
@@ -222,16 +196,24 @@ export default async function HomePage() {
               </a>
             </div>
             <p className="muted">The most-viewed videos in the full-episodes playlist.</p>
-            <MostWatched videos={mostWatched(catalog.videos, 6)} />
+            <MostWatched videos={featured} />
           </Reveal>
         </>
       ) : (
         <Reveal as="section" className="section">
           <div className="section-head">
-            <h2>Recent episodes</h2>
-            <Link href="/onair">Full archive</Link>
+            <h2>Watch on YouTube</h2>
+            <a href={YOUTUBE_PLAYLIST.href} rel="noopener noreferrer">
+              Full playlist
+            </a>
           </div>
-          <EpisodeList episodes={EPISODES.slice(0, 6)} />
+          <p className="note">
+            The live playlist could not be loaded just now.{" "}
+            <a href={YOUTUBE_PLAYLIST.href} rel="noopener noreferrer">
+              Open it on YouTube
+            </a>
+            .
+          </p>
         </Reveal>
       )}
 
@@ -274,22 +256,6 @@ export default async function HomePage() {
               Book Sanjay
             </Link>
           </div>
-        </div>
-      </Reveal>
-
-      <Reveal as="section" className="section" delay={60}>
-        <div className="section-head">
-          <h2>Guests people search for</h2>
-          <Link href="/onair">All episodes</Link>
-        </div>
-        <div className="cards">
-          {landmarks.map((episode) => (
-            <Link className="card" key={episode.slug} href={`/onair/${episode.slug}`}>
-              <span className="num">#{episode.number}</span>
-              <strong>{guestLine(episode.guests)}</strong>
-              <span className="meta-line">{episode.summary}</span>
-            </Link>
-          ))}
         </div>
       </Reveal>
     </>

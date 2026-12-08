@@ -1,39 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { cache } from "react";
-import { YOUTUBE_PLAYLIST } from "@/lib/content";
+import { REVALIDATE_SECONDS, YOUTUBE_PLAYLIST } from "@/lib/content";
 
-/**
- * Reads the "ON AIR WITH SANJAY - FULL EPISODES" playlist.
- *
- * The pages need three things from it:
- *   1. The episode count YouTube prints in the header ("847 episodes").
- *   2. Every video, already in playlist order (newest first).
- *   3. A view count on each video, so the site can rank "most watched".
- *
- * YouTube's website only sends 100 videos per response. This file asks for
- * page 1, then follows a "continuation" token until the playlist ends
- * (about 9 requests for ~840 videos). The result is cached for 6 hours.
- *
- * Pages should call getPlaylistCatalogSafe(). The functions below it are
- * private. They exist because the response is a deep, untyped JSON tree
- * and TypeScript will not let us read it without checking each level.
- *
- * There is no YouTube API key in this project. A key would replace most of
- * this file with one playlistItems.list call. Until then, this reads the
- * same JSON the youtube.com playlist page uses.
- */
-
-// The address the YouTube website itself uses to load a playlist. prettyPrint=false
-// only asks for compact JSON, with no extra spaces.
+/** Innertube playlist reader (no API key). Prefer getPlaylistCatalogSafe(). */
 const BROWSE_URL = "https://www.youtube.com/youtubei/v1/browse?prettyPrint=false";
-// Which website build we claim to be. 2.20251208.01.00 is the web client from
-// 8 December 2025. YouTube accepted this, and older web versions, on 8 December 2026.
-// There is no published expiry. A missing version can be rejected. A version YouTube
-// no longer recognizes can be rejected too. The usual break is a changed JSON shape,
-// which a newer version string does not fix by itself.
 const CLIENT_VERSION = "2.20251208.01.00";
-// How long a successful read is reused. 6 hours. A new episode shows up after that.
-const REVALIDATE_SECONDS = 60 * 60 * 6;
 
 /** One playlist video, trimmed to the fields the site renders. */
 export type PlaylistVideo = {
@@ -51,7 +22,7 @@ export type PlaylistVideo = {
 };
 
 /** The whole playlist after one successful read. */
-export type PlaylistCatalog = {
+type PlaylistCatalog = {
   /** The header number, e.g. 847. This is the count the site displays. */
   count: number;
   /** ISO time of the read. Pages format this as "8 December 2026". */
@@ -349,19 +320,10 @@ async function loadPlaylist(): Promise<PlaylistCatalog> {
   };
 }
 
-/**
- * Stores the finished catalog for 6 hours.
- * The homepage, About, Contact, and On Air all share this one cached read.
- */
-export const getPlaylistCatalog = unstable_cache(loadPlaylist, ["on-air-youtube-playlist", YOUTUBE_PLAYLIST.id], {
+const getPlaylistCatalog = unstable_cache(loadPlaylist, ["on-air-youtube-playlist", YOUTUBE_PLAYLIST.id], {
   revalidate: REVALIDATE_SECONDS,
 });
 
-/**
- * The function pages call.
- * React cache() makes generateMetadata and the page share one read per request.
- * A failure returns null. Callers then use SITE.episodeCount and the written episodes.
- */
 export const getPlaylistCatalogSafe = cache(async (): Promise<PlaylistCatalog | null> => {
   try {
     return await getPlaylistCatalog();
@@ -371,26 +333,20 @@ export const getPlaylistCatalogSafe = cache(async (): Promise<PlaylistCatalog | 
   }
 });
 
-/** Highest view counts first. Title breaks a tie so the order stays stable. */
 export function mostWatched(videos: PlaylistVideo[], limit: number) {
   return [...videos].sort((a, b) => b.views - a.views || a.title.localeCompare(b.title)).slice(0, limit);
 }
 
-/** Watch link that keeps the viewer inside this playlist. */
 export function watchUrl(id: string) {
   return `https://www.youtube.com/watch?v=${id}&list=${YOUTUBE_PLAYLIST.id}`;
 }
 
-/**
- * Thumbnail URL.
- * "mq" is the small row image.
- * "hq" is the homepage latest frame and the most-watched cards.
- * List pages use plain <img> tags. The homepage latest frame uses next/image.
- * hq is used instead of maxres because every video has hq, and a missing
- * maxres image would break the homepage render.
- */
 export function thumbnailUrl(id: string, size: "mq" | "hq" = "mq") {
   return `https://i.ytimg.com/vi/${id}/${size}default.jpg`;
+}
+
+export function videoMeta(video: PlaylistVideo) {
+  return [video.viewsText, video.duration, video.publishedLabel].filter(Boolean).join(" · ");
 }
 
 /** "2026-12-08T08:20:00.000Z" -> "8 December 2026" in Kathmandu time. */

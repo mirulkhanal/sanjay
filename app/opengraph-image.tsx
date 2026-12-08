@@ -1,11 +1,11 @@
 import { ImageResponse } from "next/og";
-import { SITE } from "@/lib/content";
+import { REVALIDATE_SECONDS, SITE } from "@/lib/content";
 import { getPlaylistCatalogSafe } from "@/lib/youtube-playlist";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 export const alt = "On Air with Sanjay Silwal Gupta, podcast host from Kathmandu";
-export const revalidate = 21600;
+export const revalidate = REVALIDATE_SECONDS;
 
 export default async function OpenGraphImage() {
   const catalog = await getPlaylistCatalogSafe();

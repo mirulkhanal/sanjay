@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
+import { GalleryMosaic } from "@/components/gallery-mosaic";
 import { JsonLd } from "@/components/json-ld";
 import {
   GALLERY,
@@ -35,42 +35,39 @@ export default async function GalleryPage({ searchParams }: Props) {
           { name: "Gallery", path: "/gallery" },
         ])}
       />
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span>Gallery</span>
-      </nav>
-      <p className="kicker">Photographs</p>
-      <h1>Gallery</h1>
-      <p className="dek">
-        Stage, studio, and field. Every photograph has a caption.
-      </p>
-      <ul className="filters">
-        {GALLERY_COLLECTIONS.map((item) => {
-          const href = item.id === "all" ? "/gallery" : `/gallery?collection=${item.id}`;
-          return (
-            <li key={item.id}>
-              <Link href={href} aria-current={active === item.id ? "page" : undefined}>
-                {item.label}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-      <div className="gallery">
-        {photos.map((photo) => (
-          <figure key={photo.src}>
-            <Image
-              src={photo.src}
-              alt={photo.alt}
-              width={photo.width}
-              height={photo.height}
-              sizes="(min-width: 1000px) 28vw, (min-width: 720px) 45vw, 100vw"
-            />
-            <figcaption>{photo.caption}</figcaption>
-          </figure>
-        ))}
-      </div>
+
+      <header className="page-hero gallery-hero">
+        <p className="kicker">Photographs</p>
+        <h1>Gallery</h1>
+        <p className="dek">
+          Stage, studio, and field. Hover to tilt, click to open — {photos.length} shot
+          {photos.length === 1 ? "" : "s"}
+          {active !== "all" ? ` in ${active.replace("-", " ")}` : ""}.
+        </p>
+        <ul className="filters gallery-filters">
+          {GALLERY_COLLECTIONS.map((item) => {
+            const href = item.id === "all" ? "/gallery" : `/gallery?collection=${item.id}`;
+            const count =
+              item.id === "all"
+                ? GALLERY.length
+                : GALLERY.filter((photo) => photo.collection === item.id).length;
+            return (
+              <li key={item.id}>
+                <Link
+                  href={href}
+                  className={`gallery-filter gallery-filter--${item.id}`}
+                  aria-current={active === item.id ? "page" : undefined}
+                >
+                  <span>{item.label}</span>
+                  <em>{count}</em>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </header>
+
+      <GalleryMosaic photos={photos} />
     </>
   );
 }

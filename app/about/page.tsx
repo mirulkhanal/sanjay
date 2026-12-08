@@ -58,12 +58,6 @@ export default function AboutPage() {
         ])}
       />
 
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span>About</span>
-      </nav>
-
       <section className="about-hero" aria-label="Introduction">
         <div className="about-hero-media">
           <Image

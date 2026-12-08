@@ -1,12 +1,8 @@
-import { thumbnailUrl, watchUrl, type PlaylistVideo } from "@/lib/youtube-playlist";
-
-function meta(video: PlaylistVideo) {
-  return [video.viewsText, video.duration, video.publishedLabel].filter(Boolean).join(" · ");
-}
+import { thumbnailUrl, videoMeta, watchUrl, type PlaylistVideo } from "@/lib/youtube-playlist";
 
 export function YoutubeVideoList({ videos }: { videos: PlaylistVideo[] }) {
   if (videos.length === 0) {
-    return <p className="note">No video in this playlist matches that search.</p>;
+    return <p className="note">No episodes to show yet.</p>;
   }
 
   return (
@@ -24,7 +20,7 @@ export function YoutubeVideoList({ videos }: { videos: PlaylistVideo[] }) {
             />
             <span>
               <strong>{video.title}</strong>
-              <small>{meta(video)}</small>
+              <small>{videoMeta(video)}</small>
             </span>
           </a>
         </li>

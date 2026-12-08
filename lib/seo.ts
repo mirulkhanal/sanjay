@@ -1,5 +1,4 @@
-import { EPISODES, PLATFORMS, SITE, SOCIAL, guestLine, isoDuration } from "@/lib/content";
-import type { Episode } from "@/lib/content";
+import { PLATFORMS, SITE, SOCIAL } from "@/lib/content";
 
 export function websiteJsonLd() {
   return {
@@ -58,27 +57,6 @@ export function podcastSeriesJsonLd(episodeCount: number) {
   };
 }
 
-export function episodeJsonLd(episode: Episode) {
-  return {
-    "@context": "https://schema.org",
-    "@type": "PodcastEpisode",
-    name: `#${episode.number} ${guestLine(episode.guests)}`,
-    episodeNumber: episode.number,
-    description: episode.summary,
-    datePublished: episode.date,
-    timeRequired: isoDuration(episode.minutes),
-    url: `${SITE.url}/onair/${episode.slug}`,
-    inLanguage: ["ne", "en"],
-    partOfSeries: {
-      "@type": "PodcastSeries",
-      name: SITE.show,
-      url: `${SITE.url}/onair`,
-    },
-    actor: episode.guests.map((name) => ({ "@type": "Person", name })),
-    author: { "@id": `${SITE.url}/#person` },
-  };
-}
-
 export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
   return {
     "@context": "https://schema.org",
@@ -90,8 +68,4 @@ export function breadcrumbJsonLd(items: { name: string; path: string }[]) {
       item: `${SITE.url}${item.path}`,
     })),
   };
-}
-
-export function episodePaths() {
-  return EPISODES.map((episode) => `/onair/${episode.slug}`);
 }

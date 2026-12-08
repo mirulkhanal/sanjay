@@ -1,6 +1,9 @@
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { ContactForm } from "@/components/contact-form";
 import { JsonLd } from "@/components/json-ld";
+import { Reveal } from "@/components/reveal";
+import { SocialLinks } from "@/components/social-links";
 import { INTENTS, SITE, isIntent, type IntentId } from "@/lib/content";
 import { breadcrumbJsonLd } from "@/lib/seo";
 import { getPlaylistCatalogSafe } from "@/lib/youtube-playlist";
@@ -18,33 +21,62 @@ export async function ContactScreen({ intent }: { intent?: string }) {
           { name: "Contact", path: "/contact" },
         ])}
       />
-      <nav className="crumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span>Contact</span>
-      </nav>
-      <p className="kicker">Studio</p>
-      <h1>Contact Sanjay Silwal Gupta</h1>
-      <p className="dek">
-        Four doors: a guest pitch, a hosting booking, a sponsorship, or press.
-        The note opens in your email app, addressed to {SITE.email}.
-      </p>
-      <div className="doors">
-        {INTENTS.map((item) => (
-          <Link className="door" key={item.id} href={`/contact?intent=${item.id}`}>
-            <strong>{item.label}</strong>
-            <span>{item.help}</span>
-          </Link>
-        ))}
-      </div>
-      <section className="section">
-        <ContactForm key={selected} intent={selected} />
-      </section>
-      <section className="section">
-        <h2>What a booker needs on one page</h2>
-        <ul className="credits">
-          <li>Host of On Air, {episodeCount.toLocaleString("en-US")} episodes, three a week, Nepali and English.</li>
-          <li>More than 800 events hosted, including Miss Nepal, stadium shows, and embassy programmes.</li>
+
+      <header className="page-hero contact-hero">
+        <p className="kicker">Studio</p>
+        <h1>Contact</h1>
+        <p className="page-hero-tag">
+          Four doors into the <em>same studio</em>
+        </p>
+        <p className="dek">
+          Guest pitch, hosting booking, sponsorship, or press. The note opens in
+          your email app, addressed to {SITE.email}.
+        </p>
+        <SocialLinks />
+      </header>
+
+      <Reveal as="section" className="contact-doors" delay={40}>
+        <div className="doors">
+          {INTENTS.map((item, index) => (
+            <Link
+              className={`door ${selected === item.id ? "is-active" : ""}`}
+              key={item.id}
+              href={`/contact?intent=${item.id}`}
+              style={{ "--door-i": index } as CSSProperties}
+            >
+              <span className="door-index">{String(index + 1).padStart(2, "0")}</span>
+              <strong>{item.label}</strong>
+              <span>{item.help}</span>
+            </Link>
+          ))}
+        </div>
+      </Reveal>
+
+      <Reveal as="section" className="contact-panel" delay={80}>
+        <div className="contact-panel-copy">
+          <p className="kicker">Write in</p>
+          <h2>{INTENTS.find((item) => item.id === selected)?.label ?? "Contact"}</h2>
+          <p className="muted">
+            Fill the form and we&apos;ll open a ready message to {SITE.email}.
+          </p>
+        </div>
+        <div className="contact-panel-form">
+          <ContactForm key={selected} intent={selected} />
+        </div>
+      </Reveal>
+
+      <Reveal as="section" className="contact-facts" delay={100}>
+        <p className="kicker">For bookers</p>
+        <h2>What you need on one page</h2>
+        <ul className="credits contact-credits">
+          <li>
+            Host of On Air, {episodeCount.toLocaleString("en-US")} episodes, three a
+            week, Nepali and English.
+          </li>
+          <li>
+            More than 800 events hosted, including Miss Nepal, stadium shows, and
+            embassy programmes.
+          </li>
           <li>Radio Kantipur presenter, 2008–2021. Based in Kathmandu.</li>
           <li>
             Press:{" "}
@@ -57,7 +89,7 @@ export async function ContactScreen({ intent }: { intent?: string }) {
             .
           </li>
         </ul>
-      </section>
+      </Reveal>
     </>
   );
 }

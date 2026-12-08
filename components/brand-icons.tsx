@@ -111,3 +111,18 @@ export function LinkedInIcon({ className }: IconProps) {
     </svg>
   );
 }
+
+export const SOCIAL_ICONS = {
+  YouTube: YoutubeIcon,
+  Instagram: InstagramIcon,
+  Facebook: FacebookIcon,
+  X: XIcon,
+  TikTok: TikTokIcon,
+  LinkedIn: LinkedInIcon,
+} as const;
+
+export const PLATFORM_ICONS = {
+  YouTube: YoutubeIcon,
+  Spotify: SpotifyIcon,
+  "Apple Podcasts": ApplePodcastsIcon,
+} as const;
