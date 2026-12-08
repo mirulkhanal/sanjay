@@ -602,7 +602,7 @@ h3 { margin: 0 0 0.4rem; font-size: 1.15rem; }
   margin: 0;
   max-width: 26rem;
   color: var(--muted);
-  font-size: clamp(0.82rem, 1.5vh, 0.95rem);
+  font-size: 0.92rem;
   font-weight: 300;
   line-height: 1.45;
 }
@@ -775,12 +775,21 @@ h3 { margin: 0 0 0.4rem; font-size: 1.15rem; }
 }
 
 @media (max-height: 760px) {
-  .face-hero-dek {
-    display: none;
-  }
-
   .face-hero-name {
     font-size: clamp(2.4rem, min(10vw, 11vh), 5.8rem);
+  }
+
+  .face-hero-bottom {
+    gap: 0.4rem;
+  }
+
+  .face-hero-tag {
+    font-size: clamp(0.95rem, 2.2vh, 1.25rem);
+  }
+
+  .face-hero-dek {
+    font-size: 0.86rem;
+    line-height: 1.4;
   }
 
   .hero-socials {
