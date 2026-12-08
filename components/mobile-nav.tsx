@@ -34,14 +34,40 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const root = document.documentElement;
+    const body = document.body;
     const cubeMs = 820;
+
+    function lockScroll() {
+      const scrollY = window.scrollY;
+      root.dataset.cubeScrollY = String(scrollY);
+      // Keep the current viewport slice visible after .cube-scene goes fixed,
+      // and pin the cube pivot to the viewport (not mid-document on tall pages).
+      root.style.setProperty("--cube-scroll-y", `${scrollY}px`);
+      body.style.overflow = "hidden";
+      body.style.position = "fixed";
+      body.style.top = `-${scrollY}px`;
+      body.style.left = "0";
+      body.style.right = "0";
+      body.style.width = "100%";
+    }
+
+    function unlockScroll() {
+      const scrollY = Number(root.dataset.cubeScrollY || "0");
+      body.style.overflow = "";
+      body.style.position = "";
+      body.style.top = "";
+      body.style.left = "";
+      body.style.right = "";
+      body.style.width = "";
+      root.style.removeProperty("--cube-scroll-y");
+      delete root.dataset.cubeScrollY;
+      window.scrollTo(0, scrollY);
+    }
 
     if (open) {
       root.classList.remove("nav-cube-closing");
+      lockScroll();
       root.classList.add("nav-cube-open");
-
-      const previous = document.body.style.overflow;
-      document.body.style.overflow = "hidden";
 
       function onKey(event: KeyboardEvent) {
         if (event.key === "Escape") setOpen(false);
@@ -49,7 +75,7 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
 
       window.addEventListener("keydown", onKey);
       return () => {
-        document.body.style.overflow = previous;
+        // Keep scroll locked through the close animation; unlock there.
         window.removeEventListener("keydown", onKey);
       };
     }
@@ -61,10 +87,12 @@ export function MobileNavProvider({ children }: { children: ReactNode }) {
       root.classList.add("nav-cube-closing");
       const timer = window.setTimeout(() => {
         root.classList.remove("nav-cube-closing");
+        unlockScroll();
       }, cubeMs);
       return () => {
         window.clearTimeout(timer);
         root.classList.remove("nav-cube-closing");
+        unlockScroll();
       };
     }
 
